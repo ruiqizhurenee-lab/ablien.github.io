@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abelien Project | 对话式具身智能平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg: #06070b;
+            --bg-soft: #0c1018;
+            --panel: rgba(14, 18, 28, 0.82);
+            --panel-strong: rgba(18, 24, 36, 0.96);
+            --panel-inset: #0b0f17;
+            --line: rgba(150, 170, 210, 0.16);
+            --line-strong: rgba(173, 112, 255, 0.34);
+            --text: #f5f7fb;
+            --muted: #8b95aa;
+            --muted-2: #616b82;
+            --violet: #ab72ff;
+            --violet-deep: #6f3cff;
+            --teal: #7de3cb;
+            --green: #79d56d;
+            --amber: #ffb35c;
+            --danger: #ff6a70;
+            --shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            color: var(--text);
+            font-family: 'Noto Sans SC', sans-serif;
+            background:
+                radial-gradient(circle at 20% 12%, rgba(125, 227, 203, 0.08), transparent 24%),
+                radial-gradient(circle at 80% 16%, rgba(171, 114, 255, 0.18), transparent 28%),
+                radial-gradient(circle at 50% 72%, rgba(79, 112, 255, 0.08), transparent 26%),
+                linear-gradient(180deg, #090b10 0%, #06070b 55%, #080912 100%);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.35;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(circle at center, black 35%, transparent 78%);
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.16;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E") repeat;
+        }
+
+        .display-font { font-family: 'Orbitron', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        .section-shell {
+            max-width: 1280px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .top-nav {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            right: 18px;
+            z-index: 50;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(10, 12, 18, 0.72);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+        }
+
+        .logo-mark {
+            width: 42px;
+            height: 48px;
+            position: relative;
+            background: linear-gradient(135deg, #a855f7, #6f3cff);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 18px rgba(111, 60, 255, 0.32));
+        }
+
+        .logo-mark::before {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            background: #090b10;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            z-index: 1;
+        }
+
+        .logo-mark::after {
+            content: '';
+            width: 14px;
+            height: 14px;
+            background: rgba(255,255,255,0.96);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            z-index: 2;
+            animation: heartBeat 1.5s infinite ease-in-out;
+            box-shadow: 0 0 18px rgba(255,255,255,0.28);
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(0.85); opacity: 0.8; }
+            50% { transform: scale(1.18); opacity: 1; }
+        }
+
+        .hero-orb {
+            position: absolute;
+            border-radius: 999px;
+            filter: blur(18px);
+            opacity: 0.8;
+        }
+
+        .glass-card {
+            background: linear-gradient(180deg, rgba(19,24,38,0.92), rgba(10,14,24,0.88));
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(20px);
+        }
+
+        .soft-line {
+            border: 1px solid var(--line);
+        }
+
+        .accent-frame {
+            position: relative;
+        }
+
+        .accent-frame::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(125,227,203,0.36), rgba(171,114,255,0.45), rgba(255,255,255,0.06));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+                    mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .hero-panel {
+            min-height: 220px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-panel::after {
+            content: '';
+            position: absolute;
+            inset: auto -80px -80px auto;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(171,114,255,0.22), transparent 70%);
+        }
+
+        .command-window {
+            background: linear-gradient(180deg, rgba(8, 10, 15, 0.95), rgba(10, 14, 22, 0.86));
+            border: 1px solid rgba(171,114,255,0.16);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 26px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+        }
+
+        .command-window .window-top,
+        .lab-shell .window-top {
+            background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .status-pill {
+            border: 1px solid rgba(125,227,203,0.22);
+            background: rgba(125,227,203,0.1);
+            color: var(--teal);
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .metric-card {
+            border: 1px solid rgba(255,255,255,0.08);
+            background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+            border-radius: 20px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ffffff 10%, #d4d9ff 38%, #ab72ff 70%, #7de3cb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .lab-shell {
+            overflow: hidden;
+            border-radius: 34px;
+        }
+
+        .lab-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.78fr);
+        }
+
+        .lab-preview {
+            padding: 24px;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(125,227,203,0.08), transparent 26%),
+                linear-gradient(180deg, rgba(8, 11, 18, 0.95), rgba(12, 18, 30, 0.88));
+        }
+
+        .viewport-shell {
+            height: 100%;
+            min-height: 760px;
+            border-radius: 28px;
+            padding: 18px;
+            background: linear-gradient(180deg, rgba(18, 24, 36, 0.96), rgba(8, 12, 20, 0.98));
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: inset 0 0 0 1px rgba(125,227,203,0.06), inset 0 20px 40px rgba(255,255,255,0.02);
+        }
+
+        .viewport-inner {
+            height: 100%;
+            min-height: 720px;
+            border-radius: 22px;
+            overflow: hidden;
+            background: #0e1420;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            border: 1px solid rgba(171,114,255,0.16);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+        }
+
+        .viewport-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            border-radius: 16px;
+            background: #0b1019;
+        }
+
+        .deploy-side {
+            position: relative;
+            padding: 30px 28px;
+            background:
+                linear-gradient(180deg, rgba(18, 22, 33, 0.96), rgba(10, 14, 23, 0.98));
+            border-left: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .deploy-side::before {
+            content: '';
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 1px;
+            background: linear-gradient(180deg, transparent, rgba(125,227,203,0.22), rgba(171,114,255,0.25), transparent);
+        }
+
+        .mini-console,
+        .stack-card,
+        .tech-card,
+        .chip-card,
+        .registry-row,
+        .overlay-card {
+            background: linear-gradient(180deg, rgba(16, 20, 30, 0.9), rgba(10, 13, 22, 0.92));
+            border: 1px solid rgba(255,255,255,0.07);
+            box-shadow: 0 18px 42px rgba(0,0,0,0.24);
+        }
+
+        .chip-card.featured {
+            background: linear-gradient(180deg, rgba(23, 19, 44, 0.92), rgba(14, 18, 29, 0.96));
+            border-color: rgba(171,114,255,0.28);
+        }
+
+        .step-track {
+            position: absolute;
+            top: 24px;
+            bottom: 24px;
+            left: 31px;
+            width: 1px;
+            background: linear-gradient(180deg, rgba(125,227,203,0.15), rgba(171,114,255,0.28), rgba(255,255,255,0.06));
+        }
+
+        .step-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            border: 1px solid rgba(171,114,255,0.38);
+            background: radial-gradient(circle, rgba(171,114,255,0.9), rgba(111,60,255,0.2));
+            box-shadow: 0 0 18px rgba(111,60,255,0.35);
+        }
+
+        .operator-badge {
+            background: rgba(125,227,203,0.08);
+            border: 1px solid rgba(125,227,203,0.16);
+            color: #c6fff3;
+        }
+
+        .op-tag {
+            background: rgba(255,255,255,0.035);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #a6afc4;
+            transition: all 0.25s ease;
+        }
+
+        .op-tag:hover {
+            transform: translateY(-2px);
+            border-color: rgba(171,114,255,0.34);
+            color: white;
+            background: rgba(171,114,255,0.1);
+        }
+
+        #operator-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            overflow-y: auto;
+            background: rgba(5, 7, 12, 0.9);
+            backdrop-filter: blur(24px);
+        }
+
+        .footer-line {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            height: 1px;
+        }
+
+        .hover-lift {
+            transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            border-color: rgba(171,114,255,0.26);
+            box-shadow: 0 24px 54px rgba(0,0,0,0.32);
+        }
+
+        @media (max-width: 1100px) {
+            .lab-grid { grid-template-columns: 1fr; }
+            .deploy-side { border-left: none; border-top: 1px solid rgba(255,255,255,0.05); }
+            .deploy-side::before { display: none; }
+            .viewport-shell { min-height: 640px; }
+            .viewport-inner { min-height: 600px; }
+        }
+
+        @media (max-width: 768px) {
+            .top-nav { left: 10px; right: 10px; top: 10px; }
+            .hero-metrics { grid-template-columns: 1fr; }
+            .viewport-shell { min-height: 420px; padding: 12px; }
+            .viewport-inner { min-height: 380px; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="top-nav rounded-[24px] px-4 md:px-6 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+            <div class="logo-mark shrink-0"></div>
+            <div class="min-w-0">
+                <div class="display-font text-sm tracking-[0.28em] text-white/85 uppercase">Abelien Project</div>
+                <div class="text-[11px] text-slate-400 truncate">Dialogue-native embodied AI command deck</div>
+            </div>
+        </div>
+        <div class="hidden lg:flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-slate-400">
+            <a href="#lab" class="px-4 py-2 rounded-full border border-white/8 hover:border-white/16 hover:text-white transition">虚拟实验室</a>
+            <a href="#steps" class="px-4 py-2 rounded-full border border-white/8 hover:border-white/16 hover:text-white transition">部署链路</a>
+            <a href="#chips" class="px-4 py-2 rounded-full border border-white/8 hover:border-white/16 hover:text-white transition">芯片矩阵</a>
+            <a href="#algos" class="px-4 py-2 rounded-full border border-white/8 hover:border-white/16 hover:text-white transition">算子中心</a>
+            <a href="#hardware" class="px-4 py-2 rounded-full border border-white/8 hover:border-white/16 hover:text-white transition">硬件注册表</a>
+            <a href="#models" class="px-4 py-2 rounded-full border border-white/8 hover:border-white/16 hover:text-white transition">模型矩阵</a>
+        </div>
+    </nav>
+
+    <section class="relative px-5 md:px-8 pt-36 md:pt-40 pb-24">
+        <div class="hero-orb w-56 h-56 bg-violet-500/20 top-[12%] left-[8%]"></div>
+        <div class="hero-orb w-72 h-72 bg-emerald-300/10 top-[22%] right-[10%]"></div>
+        <div class="section-shell grid xl:grid-cols-[1.08fr_0.92fr] gap-8 items-center">
+            <div class="relative">
+                <div class="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-[12px] text-slate-300 mb-8">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 shadow-[0_0_16px_rgba(125,227,203,0.65)]"></span>
+                    语言编排 / 算子调用 / 端侧部署 / 硬件响应
+                </div>
+                <h1 class="display-font text-[42px] leading-[1.02] md:text-[74px] font-extrabold tracking-[-0.04em] mb-6">
+                    语言即指令，<br>
+                    <span class="gradient-text">触达物理世界</span>
+                </h1>
+                <p class="text-[17px] md:text-[20px] leading-8 md:leading-9 text-slate-300 max-w-2xl mb-10">
+                    Abelien 把需求澄清、工作流编排、接线指引与交叉编译收束到一条可执行链路里。你只负责提出意图，平台负责把它推向物理世界。
+                </p>
+
+                <div class="hero-metrics max-w-3xl">
+                    <div class="metric-card p-5 hover-lift">
+                        <div class="mono text-[11px] uppercase tracking-[0.2em] text-slate-500 mb-2">Orchestration</div>
+                        <div class="text-3xl font-bold text-white">70+</div>
+                        <div class="text-sm text-slate-400 mt-2">核心算子可由 AI 自动编排</div>
+                    </div>
+                    <div class="metric-card p-5 hover-lift">
+                        <div class="mono text-[11px] uppercase tracking-[0.2em] text-slate-500 mb-2">Deployment</div>
+                        <div class="text-3xl font-bold text-white">5</div>
+                        <div class="text-sm text-slate-400 mt-2">深度适配端侧芯片系列</div>
+                    </div>
+                    <div class="metric-card p-5 hover-lift">
+                        <div class="mono text-[11px] uppercase tracking-[0.2em] text-slate-500 mb-2">Interface</div>
+                        <div class="text-3xl font-bold text-white">1-click</div>
+                        <div class="text-sm text-slate-400 mt-2">编译、下发、连接一气呵成</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-panel glass-card accent-frame rounded-[34px] p-5 md:p-6">
+                <div class="command-window h-full">
+                    <div class="window-top px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-[#ff6a70]"></span>
+                            <span class="w-3 h-3 rounded-full bg-[#ffb35c]"></span>
+                            <span class="w-3 h-3 rounded-full bg-[#79d56d]"></span>
+                        </div>
+                        <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500">Mission Console</div>
+                        <div class="status-pill text-[11px] px-3 py-1 rounded-full">READY</div>
+                    </div>
+                    <div class="p-5 md:p-6 flex flex-col gap-6">
+                        <div class="rounded-[24px] border border-violet-500/15 bg-[#080b12] px-5 py-4 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.02)]">
+                            <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-3">Prompt Input</div>
+                            <div class="text-[18px] md:text-[22px] leading-[1.6] font-semibold text-white/92 whitespace-nowrap">“做一个能和我玩石头剪刀布的机器人”</div>
+                        </div>
+                        <div class="grid sm:grid-cols-3 gap-4">
+                            <div class="mini-console rounded-[20px] p-4">
+                                <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-3">Intent</div>
+                                <div class="text-[22px] font-black">需求澄清</div>
+                                <p class="text-[15px] text-slate-400 mt-3 leading-8">识别输入里的条件、动作与目标设备。</p>
+                            </div>
+                            <div class="mini-console rounded-[20px] p-4">
+                                <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-3">Flow</div>
+                                <div class="text-[22px] font-black">链路编排</div>
+                                <p class="text-[15px] text-slate-400 mt-3 leading-8">自动拼接视觉、逻辑、控制与反馈节点。</p>
+                            </div>
+                            <div class="mini-console rounded-[20px] p-4">
+                                <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-3">Deploy</div>
+                                <div class="text-[22px] font-black">端侧落地</div>
+                                <p class="text-[15px] text-slate-400 mt-3 leading-8">针对目标芯片生成可部署的执行结果。</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-end pt-1">
+                            <button onclick="window.location.href='#lab'" class="inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#7d4dff] to-[#6cd6c0] px-6 py-3 text-sm font-bold text-[#07080c] shadow-[0_18px_30px_rgba(111,60,255,0.3)] hover:translate-y-[-2px] transition">
+                                进入虚拟实验室
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="lab" class="px-5 md:px-8 py-10 md:py-14">
+        <div class="section-shell glass-card accent-frame lab-shell">
+            <div class="window-top px-5 py-4 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-[#ff6a70]"></span>
+                    <span class="w-3 h-3 rounded-full bg-[#ffb35c]"></span>
+                    <span class="w-3 h-3 rounded-full bg-[#79d56d]"></span>
+                </div>
+                <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500">Abelien_Studio_Virtual_Env</div>
+                <div class="text-[11px] px-3 py-1 rounded-full border border-emerald-300/20 bg-emerald-300/10 text-emerald-200">Live Preview</div>
+            </div>
+
+            <div class="lab-grid">
+                <div class="lab-preview">
+                    <div class="flex items-center justify-between gap-4 mb-5 px-2">
+                        <div>
+                            <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-2">Workspace View</div>
+                            <h3 class="text-2xl md:text-3xl font-bold">虚拟工作台</h3>
+                        </div>
+                        <div class="hidden md:flex items-center gap-2 text-[11px] text-slate-400 uppercase tracking-[0.2em]">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(125,227,203,0.6)]"></span>
+                            Full Frame Mode
+                        </div>
+                    </div>
+                    <div class="viewport-shell">
+                        <div class="viewport-inner">
+                            <img src="./20260506-142442.png" alt="硬件编排界面完整展示图">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="deploy-side">
+                    <div class="flex items-center justify-between gap-4 mb-6">
+                        <div>
+                            <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-2">Deployment Console</div>
+                            <h3 class="text-[26px] md:text-[30px] font-black leading-none whitespace-nowrap">准备好部署到硬件了吗？</h3>
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl bg-violet-500/12 border border-violet-400/22 flex items-center justify-center shadow-[0_0_28px_rgba(111,60,255,0.22)]">
+                            <i class="fa-solid fa-tower-broadcast text-xl text-violet-200"></i>
+                        </div>
+                    </div>
+
+                    <p class="text-slate-300 leading-8 text-[15px] mb-7">
+                        虚拟环境展示的是你的真实工作流如何被拆解、连接并执行。真正进入边缘侧之后，Abelien 会把这条链路映射到本地芯片、硬件连接和实时交互能力上。
+                    </p>
+
+                    <div class="space-y-4 mb-7">
+                        <div class="stack-card rounded-[22px] p-4">
+                            <div class="flex items-start gap-4">
+                                <div class="w-11 h-11 rounded-2xl bg-emerald-300/10 border border-emerald-300/18 flex items-center justify-center text-emerald-200"><i class="fa-solid fa-circle-check"></i></div>
+                                <div>
+                                    <div class="font-bold text-lg">工作流已编译完成</div>
+                                    <div class="text-sm text-slate-400 mt-2 leading-7">算法链路、接口动作与状态反馈均已准备好进入端侧环境。</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stack-card rounded-[22px] p-4">
+                            <div class="flex items-start gap-4">
+                                <div class="w-11 h-11 rounded-2xl bg-sky-300/10 border border-sky-300/18 flex items-center justify-center text-sky-200"><i class="fa-solid fa-microchip"></i></div>
+                                <div>
+                                    <div class="font-bold text-lg">支持 Hi3403V100 等平台</div>
+                                    <div class="text-sm text-slate-400 mt-2 leading-7">下载本地 Studio 后，可继续进行连接、下发、调试与硬件回路确认。</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-[26px] border border-white/8 bg-black/20 p-5 mb-7">
+                        <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-3">Runtime Snapshot</div>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <div class="text-slate-500 mb-1">Latest Build</div>
+                                <div class="font-bold text-white">v2.0.4</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-500 mb-1">Bundle Size</div>
+                                <div class="font-bold text-white">420MB</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-500 mb-1">Edge Status</div>
+                                <div class="font-bold text-emerald-200">Ready to Flash</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-500 mb-1">Interaction</div>
+                                <div class="font-bold text-white">Realtime</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button class="w-full rounded-[20px] bg-gradient-to-r from-[#7bdc6e] to-[#57a557] px-6 py-4 text-lg font-black text-[#091008] shadow-[0_18px_32px_rgba(87,165,87,0.25)] hover:translate-y-[-2px] transition">下载 Abelien Studio</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="steps" class="px-5 md:px-8 py-16 md:py-24">
+        <div class="section-shell">
+            <div class="max-w-3xl mb-12 md:mb-16">
+                <div class="mono text-[11px] uppercase tracking-[0.28em] text-slate-500 mb-4">Execution Path</div>
+                <h2 class="display-font text-[34px] md:text-[52px] leading-[1.06] tracking-[-0.04em] mb-4">5步，把意图变成<br>可执行的<span class="gradient-text">物理动作</span></h2>
+                <p class="text-slate-400 text-[16px] leading-8">不是简单的问答，而是一条具备澄清、编译、接线、部署与反馈闭环的执行路径。</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-5 relative">
+                <div class="relative pl-16">
+                    <div class="step-track"></div>
+                    <div class="stack-card hover-lift rounded-[28px] p-7 relative mb-5">
+                        <div class="absolute left-[-43px] top-8 step-dot"></div>
+                        <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-3">Step 01</div>
+                        <h3 class="text-[28px] md:text-[30px] font-black tracking-[-0.03em] leading-tight mb-3">提出真实需求</h3>
+                        <p class="text-slate-400 leading-8">直接输入想让机器人完成的行为，不必提前了解底层执行逻辑或算子术语。</p>
+                    </div>
+                    <div class="stack-card hover-lift rounded-[28px] p-7 relative mb-5">
+                        <div class="absolute left-[-43px] top-8 step-dot"></div>
+                        <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-3">Step 02</div>
+                        <h3 class="text-[28px] md:text-[30px] font-black tracking-[-0.03em] leading-tight mb-3">AI 澄清并拆解流程</h3>
+                        <p class="text-slate-400 leading-8">系统确认设备条件、触发逻辑和动作关系，自动把宏观需求分解为可执行工作流。</p>
+                    </div>
+                    <div class="stack-card hover-lift rounded-[28px] p-7 relative">
+                        <div class="absolute left-[-43px] top-8 step-dot"></div>
+                        <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-3">Step 03</div>
+                        <h3 class="text-[28px] md:text-[30px] font-black tracking-[-0.03em] leading-tight mb-3">图形化引导接线与参数配置</h3>
+                        <p class="text-slate-400 leading-8">通过组件连接、引脚说明与推荐参数，把硬件准备过程从工程经验变成清晰操作。</p>
+                    </div>
+                </div>
+                <div class="space-y-5 lg:pt-16">
+                    <div class="stack-card hover-lift rounded-[28px] p-7">
+                        <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-3">Step 04</div>
+                        <h3 class="text-[28px] md:text-[30px] font-black tracking-[-0.03em] leading-tight mb-3">一键交叉编译</h3>
+                        <p class="text-slate-400 leading-8">将算子、控制逻辑和平台依赖统一转译为目标芯片可运行的高速原生产物。</p>
+                        <div class="mt-5 inline-flex items-center gap-3 rounded-full border border-emerald-300/18 bg-emerald-300/8 px-4 py-2 text-sm text-emerald-100">编译结果可直接进入端侧环境</div>
+                    </div>
+                    <div class="stack-card hover-lift rounded-[28px] p-7 bg-[linear-gradient(180deg,rgba(26,17,49,0.92),rgba(12,14,25,0.96))] border-violet-400/26">
+                        <div class="mono text-[11px] uppercase tracking-[0.24em] text-violet-200/70 mb-3">Step 05</div>
+                        <h3 class="text-[34px] md:text-[38px] font-black tracking-[-0.03em] leading-tight mb-4">部署完成，物理响应开始发生</h3>
+                        <p class="text-slate-300 leading-8">点击部署，代码被烧录到端侧设备，机器人随即按你的意图开始在真实环境中感知、决策并动作。</p>
+                        <button class="mt-6 rounded-full bg-gradient-to-r from-[#7d4dff] to-[#66dcca] px-6 py-3 font-black text-[#090b10]">查看完整执行链</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="chips" class="px-5 md:px-8 py-16 md:py-24">
+        <div class="section-shell">
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-12">
+                <div>
+                    <div class="mono text-[11px] uppercase tracking-[0.28em] text-slate-500 mb-4">Supported Chipsets</div>
+                    <h2 class="display-font text-[32px] md:text-[48px] tracking-[-0.04em] leading-[1.06]">支持的<span class="gradient-text">芯片</span></h2>
+                </div>
+                <p class="text-slate-400 max-w-2xl leading-8">这里展示 Abelien 当前支持部署的芯片平台；下方保留了每款芯片的算力定位、适配场景与能力说明，方便你快速判断落地路径。</p>
+            </div>
+
+            <div class="grid lg:grid-cols-[1.2fr_0.8fr_0.8fr] gap-5">
+                <div class="chip-card featured hover-lift rounded-[32px] p-7 lg:row-span-2">
+                    <div class="flex items-center justify-between gap-4 mb-8">
+                        <div class="w-16 h-16 rounded-[20px] bg-violet-500/12 border border-violet-400/26 flex items-center justify-center"><i class="fa-solid fa-microchip text-3xl text-violet-100"></i></div>
+                        <div class="px-3 py-1 rounded-full bg-violet-500/12 border border-violet-400/20 text-[11px] uppercase tracking-[0.24em] text-violet-100">Flagship</div>
+                    </div>
+                    <div class="display-font text-4xl mb-3">HI3403</div>
+                    <p class="text-slate-300 leading-8 mb-8">支持 10.4 TOPS 边缘算力，适合复杂视觉理解与高实时性工作流，是大部分具身智能交互场景的旗舰级入口。</p>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div class="rounded-[20px] border border-white/8 bg-black/15 p-4"><div class="text-slate-500 mb-2">算力定位</div><div class="font-bold">10.4 TOPS</div></div>
+                        <div class="rounded-[20px] border border-white/8 bg-black/15 p-4"><div class="text-slate-500 mb-2">影像能力</div><div class="font-bold">4K @ 60fps</div></div>
+                        <div class="rounded-[20px] border border-white/8 bg-black/15 p-4"><div class="text-slate-500 mb-2">框架支撑</div><div class="font-bold">NNIE 2.0</div></div>
+                        <div class="rounded-[20px] border border-white/8 bg-black/15 p-4"><div class="text-slate-500 mb-2">适配方向</div><div class="font-bold">复杂视觉感知</div></div>
+                    </div>
+                </div>
+
+                <div class="chip-card hover-lift rounded-[28px] p-6">
+                    <div class="w-14 h-14 rounded-[18px] bg-sky-300/10 border border-sky-300/18 flex items-center justify-center mb-6"><i class="fa-solid fa-bolt text-2xl text-sky-200"></i></div>
+                    <h4 class="text-[30px] font-black mb-3">SS928V100</h4>
+                    <p class="text-slate-400 leading-7 text-[15px] mb-6">越影系列高性能 SoC，集成 AI ISP 技术，针对弱光成像与边缘推理有很强的场景适配性。</p>
+                    <div class="mono text-[11px] uppercase tracking-[0.24em] text-sky-200/70">AI-ISP / 8K Video</div>
+                </div>
+
+                <div class="chip-card hover-lift rounded-[28px] p-6">
+                    <div class="w-14 h-14 rounded-[18px] bg-emerald-300/10 border border-emerald-300/18 flex items-center justify-center mb-6"><i class="fa-solid fa-eye text-2xl text-emerald-200"></i></div>
+                    <h4 class="text-[30px] font-black mb-3">Hi3516CV610</h4>
+                    <p class="text-slate-400 leading-7 text-[15px] mb-6">主流 AI-IPC 核心，兼顾低功耗待机与多路视觉流，适合常见智能摄像头与基础感知交互。</p>
+                    <div class="mono text-[11px] uppercase tracking-[0.24em] text-emerald-200/70">Mainstream AI-IPC</div>
+                </div>
+
+                <div class="chip-card hover-lift rounded-[28px] p-6">
+                    <div class="w-14 h-14 rounded-[18px] bg-amber-300/10 border border-amber-300/18 flex items-center justify-center mb-6"><i class="fa-solid fa-leaf text-2xl text-amber-200"></i></div>
+                    <h4 class="text-[30px] font-black mb-3">Hi3516CV608</h4>
+                    <p class="text-slate-400 leading-7 text-[15px] mb-6">高性价比低功耗 AI 芯片，适合轻量智能家居与基础视觉交互场景。</p>
+                    <div class="mono text-[11px] uppercase tracking-[0.24em] text-amber-200/70">Ultra Low Power</div>
+                </div>
+
+                <div class="chip-card hover-lift rounded-[28px] p-6">
+                    <div class="w-14 h-14 rounded-[18px] bg-white/6 border border-white/10 flex items-center justify-center mb-6"><i class="fa-solid fa-industry text-2xl text-white"></i></div>
+                    <h4 class="text-[30px] font-black mb-3">SS528V100</h4>
+                    <p class="text-slate-400 leading-7 text-[15px] mb-6">工业级稳定之选，平衡通用计算与 AI 加速，适合多传感器接入和长时间运行任务。</p>
+                    <div class="mono text-[11px] uppercase tracking-[0.24em] text-white/60">Industrial Grade</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="algos" class="px-5 md:px-8 py-16 md:py-24">
+        <div class="section-shell">
+            <div class="grid lg:grid-cols-[0.95fr_1.05fr] gap-6 mb-10">
+                <div class="glass-card rounded-[32px] p-7 accent-frame">
+                    <div class="mono text-[11px] uppercase tracking-[0.28em] text-slate-500 mb-4">Operator Library</div>
+                    <h2 class="display-font text-[32px] md:text-[46px] tracking-[-0.04em] leading-[1.06] mb-5">支持的<span class="gradient-text">算子</span></h2>
+                    <p class="text-slate-400 leading-8 mb-8">这里展示 Abelien 当前支持并可被 AI 自动编排的核心算子；展开说明依然保留，帮助开发者理解每类算子的角色、优化方向与适配价值。</p>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="operator-badge px-4 py-2 rounded-full text-sm">Cross-compile Ready</span>
+                        <span class="operator-badge px-4 py-2 rounded-full text-sm">Quantized Inference</span>
+                        <span class="operator-badge px-4 py-2 rounded-full text-sm">Edge Runtime</span>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-3 gap-5">
+                    <div class="tech-card hover-lift rounded-[28px] p-6">
+                        <div class="w-12 h-12 rounded-2xl bg-violet-500/12 border border-violet-400/22 flex items-center justify-center mb-6"><i class="fa-solid fa-layer-group text-violet-100"></i></div>
+                        <h4 class="text-[22px] font-black mb-2">Conv</h4>
+                        <p class="text-[15px] leading-7 text-slate-400 mb-6">卷积算子，针对边缘视觉任务与硬件指令集做底层优化。</p>
+                        <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500">Hardware Accel</div>
+                    </div>
+                    <div class="tech-card hover-lift rounded-[28px] p-6">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-300/10 border border-sky-300/18 flex items-center justify-center mb-6"><i class="fa-solid fa-square-root-variable text-sky-200"></i></div>
+                        <h4 class="text-[22px] font-black mb-2">MatMul</h4>
+                        <p class="text-[15px] leading-7 text-slate-400 mb-6">矩阵乘法核心支撑大模型推理，支持 FP16/INT8 加速路径。</p>
+                        <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500">SIMD Support</div>
+                    </div>
+                    <div class="tech-card hover-lift rounded-[28px] p-6">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-300/10 border border-emerald-300/18 flex items-center justify-center mb-6"><i class="fa-solid fa-chart-line text-emerald-200"></i></div>
+                        <h4 class="text-[22px] font-black mb-2">Softmax</h4>
+                        <p class="text-[15px] leading-7 text-slate-400 mb-6">高性能查表法优化，常见于分类与概率归一场景。</p>
+                        <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500">LUT Optimized</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="toggleOverlay(true)" class="inline-flex items-center gap-3 rounded-full border border-violet-400/26 bg-violet-500/10 px-7 py-4 font-bold text-violet-50 hover:bg-violet-500/16 transition">
+                    查看全部 70+ 核心算子
+                    <i class="fa-solid fa-arrow-right text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section id="models" class="px-5 md:px-8 py-16 md:py-24">
+        <div class="section-shell">
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
+                <div>
+                    <div class="mono text-[11px] uppercase tracking-[0.28em] text-slate-500 mb-4">Supported Models</div>
+                    <h2 class="display-font text-[32px] md:text-[46px] leading-[1.06] tracking-[-0.04em]">支持的<span class="gradient-text">模型</span></h2>
+                </div>
+                <p class="text-slate-400 max-w-2xl leading-8">首页只展示关键模型能力。点击卡片即可查看完整说明。</p>
+            </div>
+
+            <div class="grid xl:grid-cols-4 md:grid-cols-2 gap-5 mb-5">
+                <details class="glass-card accent-frame rounded-[30px] p-6 group">
+                    <summary class="list-none cursor-pointer">
+                        <div class="flex items-center justify-between gap-4 mb-5">
+                            <div>
+                                <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-2">Face Stack</div>
+                                <h3 class="text-[24px] font-black">人脸识别</h3>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-violet-500/12 border border-violet-400/22 flex items-center justify-center text-violet-100"><i class="fa-solid fa-user-check"></i></div>
+                        </div>
+                        <p class="text-slate-300 text-[15px] leading-7 mb-5">FaceNet、ArcFace、MobileFaceNet、SCRFD + ArcFace</p>
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span class="operator-badge px-3 py-1.5 rounded-full text-xs">1:1 / 1:N</span>
+                            <span class="operator-badge px-3 py-1.5 rounded-full text-xs">ONNX Ready</span>
+                            <span class="operator-badge px-3 py-1.5 rounded-full text-xs">高鲁棒</span>
+                        </div>
+                        <div class="text-sm text-slate-400">静态验证、门禁考勤、公共安全、多人视频核验</div>
+                    </summary>
+                    <div class="mt-6 pt-6 border-t border-white/8 space-y-4 text-[14px] leading-7 text-slate-300">
+                        <div>
+                            <div class="font-bold text-white">FaceNet-VGGFace2</div>
+                            <p>512 维欧氏特征空间，适合静态人脸验证与底库匹配；LFW 99.65%，支持 ONNX 导出。</p>
+                            <p class="text-slate-400">github.com/timesler/facenet-pytorch</p>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">ArcFace</div>
+                            <p>buffalo_l / buffalo_s 两档模型，适合大规模检索与金融级核验；公开基准精度极强。</p>
+                            <p class="text-slate-400">github.com/deepinsight/insightface</p>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">MobileFaceNet</div>
+                            <p>0.99M 参数、约 4MB，低功耗终端友好，适合门禁和移动侧本地识别。</p>
+                            <p class="text-slate-400">github.com/deepinsight/insightface / github.com/Xiaoccer/MobileFaceNet_Pytorch</p>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">SCRFD + ArcFace</div>
+                            <p>检测与识别解耦，支持多档 ONNX 检测模型，适合高密度人脸监控与小脸侧脸场景。</p>
+                            <p class="text-slate-400">github.com/deepinsight/insightface</p>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="glass-card accent-frame rounded-[30px] p-6 group">
+                    <summary class="list-none cursor-pointer">
+                        <div class="flex items-center justify-between gap-4 mb-5">
+                            <div>
+                                <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-2">Gesture Stack</div>
+                                <h3 class="text-[24px] font-black">手势交互</h3>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-300/10 border border-emerald-300/20 flex items-center justify-center text-emerald-100"><i class="fa-solid fa-hand"></i></div>
+                        </div>
+                        <p class="text-slate-300 text-[15px] leading-7 mb-5">YOLOv8n / YOLO11n、MediaPipe、HaGRIDv2、YEEHaD</p>
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span class="operator-badge px-3 py-1.5 rounded-full text-xs">低功耗</span>
+                            <span class="operator-badge px-3 py-1.5 rounded-full text-xs">实时</span>
+                            <span class="operator-badge px-3 py-1.5 rounded-full text-xs">可扩展</span>
+                        </div>
+                        <div class="text-sm text-slate-400">RPS 互动、家居遥控、车载交互、AR 连续手势</div>
+                    </summary>
+                    <div class="mt-6 pt-6 border-t border-white/8 space-y-4 text-[14px] leading-7 text-slate-300">
+                        <div>
+                            <div class="font-bold text-white">YOLOv8n / YOLO11n RPS</div>
+                            <p>端到端石头剪刀布检测器，约 6MB，适合互动小游戏与多人对战裁判逻辑。</p>
+                            <p class="text-slate-400">github.com/alihassanml/Rcok-Seassor-Paper-Predict-Yolo11</p>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">MediaPipe Hands + 几何规则</div>
+                            <p>零训练成本、白盒可解释，21 关键点 + 规则即可完成基础 RPS 识别。</p>
+                            <p class="text-slate-400">github.com/google-ai-edge/mediapipe / github.com/kinivi/hand-gesture-recognition-mediapipe</p>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">Nick-Hunter RPS-YOLO</div>
+                            <p>自带倒计时、胜负判定与状态机，适合快速做展厅 Demo 和 PoC。</p>
+                            <p class="text-slate-400">github.com/nick-hunter/Rock-Paper-Scissors-YOLO</p>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">HaGRIDv2 / YEEHaD / 动态手势</div>
+                            <p>覆盖静态 + 动态手势，兼顾 ROI 检测与时序识别，适合复杂交互入口。</p>
+                            <p class="text-slate-400">github.com/hukenovs/hagrid / github.com/kairess/gesture-recognition</p>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="glass-card accent-frame rounded-[30px] p-6 group">
+                    <summary class="list-none cursor-pointer">
+                        <div class="flex items-center justify-between gap-4 mb-5">
+                            <div>
+                                <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-2">Speech Stack</div>
+                                <h3 class="text-[24px] font-black">语音能力</h3>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-sky-300/10 border border-sky-300/20 flex items-center justify-center text-sky-100"><i class="fa-solid fa-wave-square"></i></div>
+                        </div>
+                        <p class="text-slate-300 text-[15px] leading-7 mb-5">sherpa-onnx、Whisper、WeNet、Piper、VITS</p>
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span class="operator-badge px-3 py-1.5 rounded-full text-xs">Streaming</span>
+                            <span class="operator-badge px-3 py-1.5 rounded-full text-xs">Offline</span>
+                            <span class="operator-badge px-3 py-1.5 rounded-full text-xs">ASR + TTS</span>
+                        </div>
+                        <div class="text-sm text-slate-400">实时识别、语音助手、播报闭环、双向语音对讲</div>
+                    </summary>
+                    <div class="mt-6 pt-6 border-t border-white/8 space-y-4 text-[14px] leading-7 text-slate-300">
+                        <div>
+                            <div class="font-bold text-white">sherpa-onnx</div>
+                            <p>一套框架覆盖 ASR 与 TTS，适合端侧流式语音闭环，ONNX / ATC 路径成熟。</p>
+                            <p class="text-slate-400">github.com/k2-fsa/sherpa-onnx</p>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">Whisper Tiny / Base + WeNet</div>
+                            <p>Whisper 强在鲁棒性，WeNet 强在中文端侧部署与热词增强，适合混合语音场景。</p>
+                            <p class="text-slate-400">github.com/wenet-e2e/wenet</p>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">MeloTTS-Lite（Piper）</div>
+                            <p>离线播报体验自然，适合智能音箱、端侧 Agent 和本地语音反馈。</p>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">sherpa-onnx TTS / VITS-Chinese</div>
+                            <p>更适合中文韵律与流式输出，便于搭建 ASR → LLM → TTS 的整套端侧链路。</p>
+                            <p class="text-slate-400">github.com/k2-fsa/sherpa-onnx / github.com/PlayVoice/vits_chinese</p>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="glass-card accent-frame rounded-[30px] p-6 group">
+                    <summary class="list-none cursor-pointer">
+                        <div class="flex items-center justify-between gap-4 mb-5">
+                            <div>
+                                <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-2">Edge LLM Stack</div>
+                                <h3 class="text-[24px] font-black">轻量智能</h3>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-amber-300/10 border border-amber-300/20 flex items-center justify-center text-amber-100"><i class="fa-solid fa-brain"></i></div>
+                        </div>
+                        <p class="text-slate-300 text-[15px] leading-7 mb-5">Qwen3-0.6B、MiniCPM、StructBERT</p>
+                        <div class="flex flex-wrap gap-2 mb-5">
+                            <span class="operator-badge px-3 py-1.5 rounded-full text-xs">INT4</span>
+                            <span class="operator-badge px-3 py-1.5 rounded-full text-xs">低延迟</span>
+                            <span class="operator-badge px-3 py-1.5 rounded-full text-xs">边缘推理</span>
+                        </div>
+                        <div class="text-sm text-slate-400">本地问答、语义网关、意图识别、文本摘要</div>
+                    </summary>
+                    <div class="mt-6 pt-6 border-t border-white/8 space-y-4 text-[14px] leading-7 text-slate-300">
+                        <div>
+                            <div class="font-bold text-white">Qwen3-0.6B</div>
+                            <p>适合边缘指令解析与本地对话增强，INT4 后内存占用低，部署性强。</p>
+                            <p class="text-slate-400">github.com/QwenLM/Qwen3</p>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">MiniCPM</div>
+                            <p>小参数高性能，生态成熟，适合知识问答、摘要与端侧代码辅助。</p>
+                            <p class="text-slate-400">github.com/OpenBMB/MiniCPM</p>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">StructBERT</div>
+                            <p>更适合作为前置分类与意图识别模块，确定性高、延迟更低。</p>
+                            <p class="text-slate-400">github.com/alibaba/AliceMind</p>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <div class="glass-card accent-frame rounded-[32px] p-6">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                    <div class="max-w-3xl">
+                        <div class="mono text-[11px] uppercase tracking-[0.24em] text-slate-500 mb-2">Community Model Program</div>
+                        <h3 class="text-[22px] md:text-[26px] font-black leading-tight mb-3">支持用户贡献更多模型能力</h3>
+                        <p class="text-[15px] text-slate-400 leading-7">支持提交视觉、语音、NLP 与多模态模型。平台完成兼容性审核后，可进入模型池并开放给 AI 编排调用。</p>
+                    </div>
+                    <div class="flex flex-col items-start lg:items-end gap-4 shrink-0">
+                        <div class="flex flex-wrap gap-3">
+                            <span class="operator-badge px-4 py-2 rounded-full text-sm">模型档案</span>
+                            <span class="operator-badge px-4 py-2 rounded-full text-sm">调用统计</span>
+                            <span class="operator-badge px-4 py-2 rounded-full text-sm">芯片适配标签</span>
+                        </div>
+                        <button class="rounded-full bg-gradient-to-r from-[#7d4dff] to-[#66dcca] px-6 py-3 font-black text-[#090b10]">申请贡献模型能力</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="hardware" class="px-5 md:px-8 py-16 md:py-24">
+        <div class="section-shell">
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
+                <div>
+                    <div class="mono text-[11px] uppercase tracking-[0.28em] text-slate-500 mb-4">Hardware Registry</div>
+                    <h2 class="display-font text-[32px] md:text-[46px] leading-[1.06] tracking-[-0.04em]">支持的<span class="gradient-text">硬件</span></h2>
+                </div>
+                <p class="text-slate-400 max-w-2xl leading-8">这里展示 Abelien 当前已支持接入的硬件类型；具体协议、实例与处理能力说明继续保留，便于你确认真实设备能否直接接入工作流。</p>
+            </div>
+
+            <div class="space-y-4">
+                <div class="registry-row hover-lift rounded-[28px] p-6 md:p-7 grid md:grid-cols-[1fr_0.9fr_1fr_0.9fr_0.6fr] gap-5 items-center">
+                    <div>
+                        <div class="text-slate-500 text-[13px] font-medium mb-2">外设分类</div>
+                        <div class="flex items-center gap-4"><div class="w-12 h-12 rounded-2xl bg-sky-300/10 border border-sky-300/20 flex items-center justify-center"><i class="fa-solid fa-camera text-sky-200"></i></div><div class="text-[26px] font-black">摄像头</div></div>
+                    </div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">支持协议</div><div class="mono text-[15px] text-slate-200">MIPI-CSI / USB</div></div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">典型硬件实例</div><div class="text-[17px] text-slate-200">Sony IMX、深度相机</div></div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">处理能力</div><div class="text-[17px] text-slate-200">端侧 1080P ISP</div></div>
+                    <div><span class="inline-flex px-4 py-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 text-emerald-100 text-sm">SUPPORTED</span></div>
+                </div>
+
+                <div class="registry-row hover-lift rounded-[28px] p-6 md:p-7 grid md:grid-cols-[1fr_0.9fr_1fr_0.9fr_0.6fr] gap-5 items-center">
+                    <div>
+                        <div class="text-slate-500 text-[13px] font-medium mb-2">外设分类</div>
+                        <div class="flex items-center gap-4"><div class="w-12 h-12 rounded-2xl bg-emerald-300/10 border border-emerald-300/20 flex items-center justify-center"><i class="fa-solid fa-microphone text-emerald-200"></i></div><div class="text-[26px] font-black">麦克风</div></div>
+                    </div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">支持协议</div><div class="mono text-[15px] text-slate-200">I2S / USB</div></div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">典型硬件实例</div><div class="text-[17px] text-slate-200">阵列麦、拾音模组</div></div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">处理能力</div><div class="text-[17px] text-slate-200">语音输入 / 环境采集</div></div>
+                    <div><span class="inline-flex px-4 py-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 text-emerald-100 text-sm">SUPPORTED</span></div>
+                </div>
+
+                <div class="registry-row hover-lift rounded-[28px] p-6 md:p-7 grid md:grid-cols-[1fr_0.9fr_1fr_0.9fr_0.6fr] gap-5 items-center">
+                    <div>
+                        <div class="text-slate-500 text-[13px] font-medium mb-2">外设分类</div>
+                        <div class="flex items-center gap-4"><div class="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-400/20 flex items-center justify-center"><i class="fa-solid fa-volume-high text-violet-100"></i></div><div class="text-[26px] font-black">扬声器</div></div>
+                    </div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">支持协议</div><div class="mono text-[15px] text-slate-200">I2S / 3.5mm</div></div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">典型硬件实例</div><div class="text-[17px] text-slate-200">喇叭模组、音频板</div></div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">处理能力</div><div class="text-[17px] text-slate-200">语音播报 / 声音反馈</div></div>
+                    <div><span class="inline-flex px-4 py-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 text-emerald-100 text-sm">SUPPORTED</span></div>
+                </div>
+
+                <div class="registry-row hover-lift rounded-[28px] p-6 md:p-7 grid md:grid-cols-[1fr_0.9fr_1fr_0.9fr_0.6fr] gap-5 items-center">
+                    <div>
+                        <div class="text-slate-500 text-[13px] font-medium mb-2">外设分类</div>
+                        <div class="flex items-center gap-4"><div class="w-12 h-12 rounded-2xl bg-amber-300/10 border border-amber-300/20 flex items-center justify-center"><i class="fa-solid fa-display text-amber-200"></i></div><div class="text-[26px] font-black">屏幕</div></div>
+                    </div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">支持协议</div><div class="mono text-[15px] text-slate-200">HDMI / MIPI-DSI</div></div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">典型硬件实例</div><div class="text-[17px] text-slate-200">LCD、数字表情屏</div></div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">处理能力</div><div class="text-[17px] text-slate-200">图像输出 / 表情反馈</div></div>
+                    <div><span class="inline-flex px-4 py-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 text-emerald-100 text-sm">SUPPORTED</span></div>
+                </div>
+
+                <div class="registry-row hover-lift rounded-[28px] p-6 md:p-7 grid md:grid-cols-[1fr_0.9fr_1fr_0.9fr_0.6fr] gap-5 items-center">
+                    <div>
+                        <div class="text-slate-500 text-[13px] font-medium mb-2">外设分类</div>
+                        <div class="flex items-center gap-4"><div class="w-12 h-12 rounded-2xl bg-rose-300/10 border border-rose-300/20 flex items-center justify-center"><i class="fa-solid fa-hand text-rose-200"></i></div><div class="text-[26px] font-black">机械手</div></div>
+                    </div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">支持协议</div><div class="mono text-[15px] text-slate-200">PWM / UART</div></div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">典型硬件实例</div><div class="text-[17px] text-slate-200">机械手模组、抓取执行器</div></div>
+                    <div><div class="text-slate-500 text-[13px] font-medium mb-2">处理能力</div><div class="text-[17px] text-slate-200">动作反馈 / 手势互动</div></div>
+                    <div><span class="inline-flex px-4 py-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 text-emerald-100 text-sm">SUPPORTED</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="operator-overlay">
+        <div class="section-shell py-24 px-5 md:px-8">
+            <div class="overlay-card rounded-[34px] p-7 md:p-10 accent-frame">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-10">
+                    <div>
+                        <div class="mono text-[11px] uppercase tracking-[0.28em] text-slate-500 mb-4">Operator Hub</div>
+                        <h2 class="display-font text-[34px] md:text-[54px] tracking-[-0.04em] leading-[1.04]">可编排的端侧<span class="gradient-text">算子矩阵</span></h2>
+                        <p class="text-slate-400 mt-4 max-w-2xl leading-8">完整库中的每一个节点都可以被 AI 拉进工作流，而不是只作为静态函数存在。</p>
+                    </div>
+                    <button onclick="toggleOverlay(false)" class="w-14 h-14 rounded-full border border-white/10 bg-white/[0.03] flex items-center justify-center hover:bg-white/[0.06] transition self-start md:self-auto">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" id="full-op-list"></div>
+                <div class="mt-12 rounded-[28px] border border-violet-400/18 bg-violet-500/8 p-7 text-center">
+                    <h4 class="text-2xl font-black mb-3">想把你的算子贡献给社区？</h4>
+                    <p class="text-slate-400 leading-8 max-w-3xl mx-auto mb-6">开发者可以通过社区提交流程上传自定义算子，进入共享算子库。社区会根据算子的使用情况、被编排次数与适配价值持续计算开发者贡献，并沉淀为公开可见的贡献记录。</p>
+                    <button class="rounded-full bg-white text-[#090b10] px-6 py-3 font-black">查看社区贡献机制</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="px-5 md:px-8 py-14">
+        <div class="section-shell">
+            <div class="footer-line mb-8"></div>
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 text-sm text-slate-500">
+                <div class="display-font tracking-[0.26em] uppercase">Abelien Project</div>
+                <div>© 2026 Interface for embodied AI deployment on edge.</div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const operators = [
+            "Abs", "Add", "ArgMax", "AveragePool", "BatchNormalization", "Cast", "ceil", "celu", "clip", "Concat",
+            "Constant", "ConstantOfShape", "Conv", "ConvTranspose", "Div", "Dropout", "Equal", "Exp", "Flatten",
+            "Gather", "Gemm", "GlobalAveragePool", "GlobalMaxPool", "Greater", "GreaterOrEqual", "HardSigmoid",
+            "Identity", "LeakyRelu", "Less", "LessOrEqual", "Log", "LpNormalization", "LRN", "MatMul", "Max",
+            "MaxPool", "MaxRoiPool", "Mean", "MeanVarianceNormalization", "Min", "Mul", "Neg", "NonMaxSuppression",
+            "Pad", "Pow", "Prelu", "Reciprocal", "ReduceL1", "ReduceMean", "ReduceMin", "ReduceSum", "ReduceSumSquare",
+            "Relu", "Reshape", "Round", "Shape", "Sigmoid", "Slice", "Softmax", "Split", "Sqrt", "Squeeze", "Sub",
+            "Sum", "Tanh", "ThresholdedRelu", "Tile", "TopK", "Transpose", "Unsqueeze"
+        ];
+
+        const opListContainer = document.getElementById('full-op-list');
+        operators.forEach(op => {
+            const div = document.createElement('div');
+            div.className = 'op-tag';
+            div.innerHTML = `<span class="mono">${op}</span>`;
+            opListContainer.appendChild(div);
+        });
+
+        function toggleOverlay(show) {
+            const overlay = document.getElementById('operator-overlay');
+            overlay.style.display = show ? 'block' : 'none';
+            document.body.style.overflow = show ? 'hidden' : 'auto';
+        }
+    </script>
+</body>
+</html>
